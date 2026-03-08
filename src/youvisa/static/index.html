@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YOUVISA - Status</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+      :root {
+        --bg-1: #f1efe6;
+        --bg-2: #cfe5f4;
+        --ink: #1b1a17;
+        --accent: #ff6a3d;
+        --accent-2: #2d6cdf;
+        --card: #ffffff;
+        --line: #1b1a17;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: 'Space Grotesk', sans-serif;
+        color: var(--ink);
+        background: radial-gradient(circle at 15% 10%, #fff 0%, var(--bg-1) 35%, var(--bg-2) 100%);
+        min-height: 100vh;
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 20px 60px;
+      }
+
+      header {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: clamp(28px, 4vw, 48px);
+        margin: 0;
+        letter-spacing: -0.5px;
+      }
+
+      .tag {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        border: 1px solid var(--line);
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: #fff;
+        width: fit-content;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 6px 6px 0 var(--line);
+      }
+
+      .card h3 {
+        margin: 0 0 10px;
+        font-size: 18px;
+      }
+
+      .card p {
+        margin: 0 0 12px;
+        font-size: 14px;
+        opacity: 0.8;
+      }
+
+      input, textarea, button {
+        font-family: 'IBM Plex Mono', monospace;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1.5px solid var(--line);
+        margin-bottom: 10px;
+        font-size: 12px;
+      }
+
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        border: 2px solid var(--line);
+        transition: transform 0.15s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+      }
+
+      .status {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        background: var(--accent-2);
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+      }
+
+      .timeline {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .timeline li {
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 12px;
+      }
+
+      .pill {
+        display: inline-flex;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font-size: 11px;
+        background: #fff;
+      }
+
+      .progress {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .step {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        font-size: 11px;
+        background: #f7f7f7;
+      }
+
+      .step.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .result {
+        font-size: 12px;
+        padding: 8px 10px;
+        background: #f7f7f7;
+        border-radius: 10px;
+        border: 1px dashed var(--line);
+        min-height: 40px;
+        white-space: pre-wrap;
+      }
+
+      .footer {
+        margin-top: 24px;
+        font-size: 12px;
+        opacity: 0.7;
+      }
+
+      @keyframes rise {
+        from { transform: translateY(10px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+
+      .card, header { animation: rise 0.4s ease; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="tag">YOUVISA · Sprint 3</div>
+        <h1>Central de status e comunicacao</h1>
+        <p>Consulte o andamento, veja a linha do tempo e teste o chatbot e a extracao de documentos.</p>
+      </header>
+
+      <section class="grid">
+        <div class="card">
+          <h3>1. Criar processo</h3>
+          <p>Crie um processo com ID automatico.</p>
+          <button id="createBtn">Criar processo</button>
+          <div class="result" id="createResult">Aguardando...</div>
+        </div>
+
+        <div class="card">
+          <h3>2. Consultar status</h3>
+          <p>Informe o ID do processo para buscar status e historico.</p>
+          <input id="processId" placeholder="process_id" />
+          <button id="statusBtn">Consultar</button>
+          <div class="status">
+            <span class="status-badge" id="statusBadge">status: -</span>
+            <div class="progress" id="progress"></div>
+            <ul class="timeline" id="timeline"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>3. Transicao de status</h3>
+          <p>Simule mudancas no pipeline.</p>
+          <input id="transitionStatus" placeholder="to_status (ex: analyzing)" />
+          <input id="transitionEvent" placeholder="event (ex: start_analysis)" />
+          <button id="transitionBtn">Atualizar status</button>
+          <div class="result" id="transitionResult">Aguardando...</div>
+        </div>
+
+        <div class="card">
+          <h3>4. Chatbot</h3>
+          <p>Pergunte sobre status, documentos ou proximos passos.</p>
+          <input id="chatSession" placeholder="session_id (ex: demo)" />
+          <input id="chatMessage" placeholder="mensagem" />
+          <button id="chatBtn">Enviar</button>
+          <div class="result" id="chatResult">Aguardando...</div>
+        </div>
+
+        <div class="card">
+          <h3>5. Extrair documento</h3>
+          <p>Cole texto padronizado para extrair campos.</p>
+          <textarea id="docText" rows="6" placeholder="Nome: Ana Silva\nPassaporte: AB123456\nData de nascimento: 12/03/1990\nNacionalidade: Brasileira\nEmail: ana@email.com"></textarea>
+          <button id="docBtn">Extrair</button>
+          <div class="result" id="docResult">Aguardando...</div>
+        </div>
+      </section>
+
+      <div class="footer">Interface simples para demonstracao. Integre um frontend completo se necessario.</div>
+    </div>
+
+    <script>
+      const steps = ["received", "analyzing", "pending_docs", "approved", "finalized", "rejected"];
+
+      function renderProgress(status) {
+        const wrap = document.getElementById("progress");
+        wrap.innerHTML = "";
+        steps.forEach(step => {
+          const el = document.createElement("span");
+          el.className = "step" + (step === status ? " active" : "");
+          el.textContent = step;
+          wrap.appendChild(el);
+        });
+      }
+
+      async function fetchStatus(processId) {
+        const res = await fetch(`/processes/${processId}`);
+        if (!res.ok) { throw new Error("Processo nao encontrado"); }
+        return res.json();
+      }
+
+      async function fetchHistory(processId) {
+        const res = await fetch(`/processes/${processId}/history`);
+        if (!res.ok) { return []; }
+        return res.json();
+      }
+
+      document.getElementById("createBtn").addEventListener("click", async () => {
+        const res = await fetch("/processes", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const data = await res.json();
+        document.getElementById("createResult").textContent = JSON.stringify(data, null, 2);
+        document.getElementById("processId").value = data.process_id;
+      });
+
+      document.getElementById("statusBtn").addEventListener("click", async () => {
+        const processId = document.getElementById("processId").value.trim();
+        if (!processId) return;
+        try {
+          const statusData = await fetchStatus(processId);
+          const historyData = await fetchHistory(processId);
+          document.getElementById("statusBadge").textContent = `status: ${statusData.status}`;
+          renderProgress(statusData.status);
+          const timeline = document.getElementById("timeline");
+          timeline.innerHTML = "";
+          if (historyData.length === 0) {
+            const li = document.createElement("li");
+            li.textContent = "Sem historico. Processo criado.";
+            timeline.appendChild(li);
+          } else {
+            historyData.forEach(item => {
+              const li = document.createElement("li");
+              li.textContent = `${item.from_status} -> ${item.to_status} (${item.event})`;
+              timeline.appendChild(li);
+            });
+          }
+        } catch (err) {
+          document.getElementById("statusBadge").textContent = "status: nao encontrado";
+        }
+      });
+
+      document.getElementById("transitionBtn").addEventListener("click", async () => {
+        const processId = document.getElementById("processId").value.trim();
+        const toStatus = document.getElementById("transitionStatus").value.trim();
+        const event = document.getElementById("transitionEvent").value.trim();
+        if (!processId || !toStatus || !event) return;
+        const res = await fetch(`/processes/${processId}/transition`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ to_status: toStatus, event })
+        });
+        const data = await res.json();
+        document.getElementById("transitionResult").textContent = JSON.stringify(data, null, 2);
+      });
+
+      document.getElementById("chatBtn").addEventListener("click", async () => {
+        const processId = document.getElementById("processId").value.trim();
+        const sessionId = document.getElementById("chatSession").value.trim() || "demo";
+        const message = document.getElementById("chatMessage").value.trim();
+        if (!message) return;
+        const res = await fetch("/chatbot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, message, process_id: processId || null })
+        });
+        const data = await res.json();
+        document.getElementById("chatResult").textContent = data.response;
+      });
+
+      document.getElementById("docBtn").addEventListener("click", async () => {
+        const text = document.getElementById("docText").value.trim();
+        if (!text) return;
+        const res = await fetch("/documents/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        document.getElementById("docResult").textContent = JSON.stringify(data, null, 2);
+      });
+    </script>
+  </body>
+</html>
